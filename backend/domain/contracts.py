@@ -5,6 +5,9 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 Code = Annotated[str, Field(min_length=2, max_length=54, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]+$")]
+# Card / witness references are minted in bulk for the 300-position triplicate
+# run and may carry the batch and position prefix, so allow a longer token.
+Ref = Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")]
 
 
 class Era(StrEnum):
@@ -56,13 +59,13 @@ class BatchInput(Input):
     code: Code
     bench: Code
     cluster_job: int = Field(gt=0)
-    speckles: list[Code] = Field(min_length=1, max_length=8)
+    speckles: list[Code] = Field(min_length=1, max_length=10000)
 
 
 class SpecimenInput(Input):
-    card_ref: Code
+    card_ref: Ref
     residual_density: float = Field(ge=0, le=3)
 
 
 class HandoffInput(Input):
-    witness_ref: Code
+    witness_ref: Ref

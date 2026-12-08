@@ -2,14 +2,18 @@
 from hashlib import sha256
 import json
 
-import numpy as np
-from sklearn.cluster import AgglomerativeClustering
-from sklearn.preprocessing import StandardScaler
-
 from core.errors import DomainError
 
 
 def cluster(rows, k):
+    # Heavy scientific stack is imported lazily: the API process only enqueues
+    # clustering jobs, while the separate queue worker executes this function.
+    # Keeping numpy/scikit-learn out of the API startup footprint leaves ample
+    # room under the 256 MiB service memory budget.
+    import numpy as np
+    from sklearn.cluster import AgglomerativeClustering
+    from sklearn.preprocessing import StandardScaler
+
     if len(rows) < max(6, k * 2):
         raise DomainError(409, "Clustering needs at least six observations and twice the cluster count")
     hue = np.deg2rad([float(row["tint_angle"]) for row in rows])
